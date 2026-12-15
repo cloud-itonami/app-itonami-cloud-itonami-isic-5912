@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-5912
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.motionpicturepostproduction.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-5912")
+  (:iri-base "https://itonami.cloud/ns/motion-picture-post-production#")
+
+  (class :motion-picture-post-production/ProductionProject
+    (:extends [:kotoba/Resource])
+    (:implements [:motion-picture-post-production/DomainGovernedArtifact])
+    (:primary-key :motion-picture-post-production/entityId)
+    (:required [:motion-picture-post-production/entityId :motion-picture-post-production/projectName :motion-picture-post-production/projectType :motion-picture-post-production/isVerified :motion-picture-post-production/contractReference :motion-picture-post-production/registeredAt])
+    (:invariant "A target project must exist AND be registered/verified in the store before any proposal for it may commit or escalate.")
+    (:meaning "Governor invariant"))
+
+  (class :motion-picture-post-production/ProductionOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:motion-picture-post-production/DomainGovernedArtifact])
+    (:primary-key :motion-picture-post-production/entityId)
+    (:required [:motion-picture-post-production/entityId :motion-picture-post-production/operationKind :motion-picture-post-production/effect :motion-picture-post-production/scheduledDate :motion-picture-post-production/isCommitted :motion-picture-post-production/isEscalated])
+    (:invariant "Any operation with an :effect value other than :propose is permanently rejected by the Governor.")
+    (:meaning "Governor invariant"))
+
+  (class :motion-picture-post-production/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:motion-picture-post-production/DomainGovernedArtifact])
+    (:primary-key :motion-picture-post-production/entityId)
+    (:required [:motion-picture-post-production/entityId :motion-picture-post-production/decisionOutcome :motion-picture-post-production/advisorTrustScore :motion-picture-post-production/governorCheckResults :motion-picture-post-production/decidedAt])
+    (:invariant "Finalizing a creative final-cut decision (what the finished picture actually is, whether it locks as cut) is permanently blocked.")
+    (:meaning "Governor invariant"))
+
+  (class :motion-picture-post-production/ContentConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:motion-picture-post-production/DomainGovernedArtifact])
+    (:primary-key :motion-picture-post-production/entityId)
+    (:required [:motion-picture-post-production/entityId :motion-picture-post-production/concernCategory :motion-picture-post-production/severity :motion-picture-post-production/isResolved :motion-picture-post-production/raisedAt])
+    (:invariant "Finalizing a content-rating/clearance decision (which classification/certificate the finished programme receives) is permanently blocked.")
+    (:meaning "Governor invariant"))
+
+  (class :motion-picture-post-production/DeliverySchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:motion-picture-post-production/DomainGovernedArtifact])
+    (:primary-key :motion-picture-post-production/entityId)
+    (:required [:motion-picture-post-production/entityId :motion-picture-post-production/milestoneCount :motion-picture-post-production/finalDeadline :motion-picture-post-production/isOnTrack :motion-picture-post-production/lastUpdated])
+    (:invariant "The advisor earns trust through structured oversight across the proposal → advise → govern → decide → commit|hold|escalate pipeline.")
+    (:meaning "Governor invariant"))
+
+  (class :motion-picture-post-production/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:motion-picture-post-production/DomainGovernedArtifact])
+    (:primary-key :motion-picture-post-production/entityId)
+    (:required [:motion-picture-post-production/entityId :motion-picture-post-production/eventType :motion-picture-post-production/actorIdentity :motion-picture-post-production/occurredAt :motion-picture-post-production/payloadHash])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit record capturing a governance event (proposal, advice, decision, commit, hold, or escalation) for traceability."))
+
+  (relation :motion-picture-post-production/projectOperations
+    (:from :motion-picture-post-production/ProductionProject)
+    (:to :motion-picture-post-production/ProductionOperation)
+    (:foreign-key :motion-picture-post-production/entityId))
+
+  (relation :motion-picture-post-production/operationDecision
+    (:from :motion-picture-post-production/ProductionOperation)
+    (:to :motion-picture-post-production/GovernorDecision)
+    (:foreign-key :motion-picture-post-production/entityId))
+
+  (relation :motion-picture-post-production/projectDeliverySchedule
+    (:from :motion-picture-post-production/ProductionProject)
+    (:to :motion-picture-post-production/DeliverySchedule)
+    (:foreign-key :motion-picture-post-production/entityId))
+
+  (relation :motion-picture-post-production/concernProject
+    (:from :motion-picture-post-production/ContentConcern)
+    (:to :motion-picture-post-production/ProductionProject)
+    (:foreign-key :motion-picture-post-production/entityId))
+
+  (relation :motion-picture-post-production/decisionAuditEntries
+    (:from :motion-picture-post-production/GovernorDecision)
+    (:to :motion-picture-post-production/AuditLedgerEntry)
+    (:foreign-key :motion-picture-post-production/entityId))
+
+  (action :motion-picture-post-production/log-production-record
+    (:target :motion-picture-post-production/ProductionOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new production operation of kind log-production-record with effect :propose, targeting a verified production project."))
+
+  (action :motion-picture-post-production/schedule-production-operation
+    (:target :motion-picture-post-production/ProductionOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a scheduled production operation with a planned date, enforcing the :propose effect constraint."))
+
+  (action :motion-picture-post-production/coordinate-delivery
+    (:target :motion-picture-post-production/DeliverySchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update or create a delivery schedule milestone for a production project, triggering Governor review."))
+
+  (action :motion-picture-post-production/flag-content-concern
+    (:target :motion-picture-post-production/ContentConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a new content-safety or creative-integrity concern against a production project."))
+
+  (action :motion-picture-post-production/governor-decide
+    (:target :motion-picture-post-production/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute the Governor decision pipeline for a production operation, applying the three HARD checks and producing a commit, hold, or escalate outcome."))
+
+  (action :motion-picture-post-production/record-audit-entry
+    (:target :motion-picture-post-production/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable audit ledger entry capturing a governance event for traceability and compliance."))
+
+)
