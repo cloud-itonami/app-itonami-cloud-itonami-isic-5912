@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProductionProject } from './ProductionProject.js';
+import type { Isic5912SchemeEntry } from './Isic5912SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,31 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ContentConcern {
+export namespace Isic5912Receipt {
   export type PropertyKeys =
-    | 'concernCategory'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isResolved'
-    | 'raisedAt'
-    | 'severity'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly concerns: ProductionProject.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isic5912SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConcernCategory'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly concernCategory: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,12 +58,6 @@ export namespace ContentConcern {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +70,39 @@ export namespace ContentConcern {
     /**
      *   property status: active
      *
-     *   display name: 'IsResolved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isResolved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RaisedAt'
+     *   display name: 'ReceiptId'
      */
-    readonly raisedAt: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly severity: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,38 +115,44 @@ export namespace ContentConcern {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ContentConcern, ContentConcern.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic5912Receipt, Isic5912Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ContentConcern.Props = keyof ContentConcern.Props,
-  > = $Osdk.Instance<ContentConcern, OPTIONS, K>;
+    K extends keyof Isic5912Receipt.Props = keyof Isic5912Receipt.Props,
+  > = $Osdk.Instance<Isic5912Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ContentConcern.Props = keyof ContentConcern.Props,
+    K extends keyof Isic5912Receipt.Props = keyof Isic5912Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ContentConcern extends $ObjectTypeDefinition {
+export interface Isic5912Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ContentConcern';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic5912Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ContentConcern.ObjectSet;
-    props: ContentConcern.Props;
-    linksType: ContentConcern.Links;
-    strictProps: ContentConcern.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ContentConcern';
-    description: 'A flagged content-safety or creative-integrity concern raised via the flag-content-concern operation, tracked through resolution.';
-    displayName: 'Content Concern';
+    objectSet: Isic5912Receipt.ObjectSet;
+    props: Isic5912Receipt.Props;
+    linksType: Isic5912Receipt.Links;
+    strictProps: Isic5912Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic5912Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-5912.';
+    displayName: 'ISIC-5912 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,24 +160,24 @@ export interface ContentConcern extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      concerns: $ObjectMetadata.Link<ProductionProject, true>;
+      schemeEntry: $ObjectMetadata.Link<Isic5912SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ConcernCategory'
+       *   display name: 'CanonicalTargetId'
        */
-      concernCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +193,6 @@ export interface ContentConcern extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +205,39 @@ export interface ContentConcern extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsResolved'
+       *   display name: 'OntologyVerificationState'
        */
-      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RaisedAt'
+       *   display name: 'ReceiptId'
        */
-      raisedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'RepositoryAnchorId'
        */
-      severity: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,22 +250,28 @@ export interface ContentConcern extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ContentConcern';
+    rid: 'ri.Isic5912Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ContentConcern = {
+export const Isic5912Receipt = {
   type: 'object',
-  apiName: 'ContentConcern',
+  apiName: 'Isic5912Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ContentConcern',
+    rid: 'ri.Isic5912Receipt',
   },
-} satisfies ContentConcern & { internalDoNotUseMetadata: { rid: string } } as ContentConcern;
+} satisfies Isic5912Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic5912Receipt;
